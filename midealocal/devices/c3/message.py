@@ -15,10 +15,11 @@ TEMP_NEG_VALUE = 127
 ECO_FUNCTION_STATE_MASK = 0x01
 ECO_TIMER_STATE_MASK = 0x02
 
-# Raw 0x10 (UNITPARA) power/energy values are in 0.01 kW / 0.01 kWh units
-# (uint16_t_100 / uint32_t_100 in lua/c3/T_0000_C3_17100003_2024011601.lua).
+# Raw 0x10 (UNITPARA) power values are in 0.01 kW units. The energy counters are
+# NOT scaled on the 171H120F (measured against a 3-phase meter: they step in whole
+# kWh, and the 171H120F Lua reads totalelectricity0 as a plain 32-bit value).
 POWER_UNIT_TO_WATTS = 10
-ENERGY_UNIT_TO_KWH = 100
+ENERGY_UNIT_TO_KWH = 1
 
 
 class C3SilentLevel(IntEnum):
@@ -480,6 +481,9 @@ class C3UnitParaBody(MessageBody):
             + (body[data_offset + 68] << 8)
             + body[data_offset + 69]
         ) / ENERGY_UNIT_TO_KWH
+        # The pushed 0x04 message carries the same counter (it is the only one HA maps
+        # to an energy sensor), so mirror it here for devices that never push 0x04.
+        self.total_energy_consumption = self.total_electricity0
         self.total_thermal0 = (
             (body[data_offset + 70] << 24)
             + (body[data_offset + 71] << 16)

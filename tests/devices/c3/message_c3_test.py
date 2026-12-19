@@ -513,16 +513,17 @@ class TestMessageC3Response:
         assert hasattr(response, "pwm_pump_out")
         assert response.pwm_pump_out == 75
         assert hasattr(response, "total_electricity0")
-        assert response.total_electricity0 == 0.1
+        assert response.total_electricity0 == 10
+        assert response.total_energy_consumption == 10
         assert hasattr(response, "total_thermal0")
-        assert response.total_thermal0 == 2.5
+        assert response.total_thermal0 == 250
         assert hasattr(response, "heat_elec_total_consum0")
-        assert response.heat_elec_total_consum0 == 1.5
+        assert response.heat_elec_total_consum0 == 150
         assert hasattr(response, "heat_elec_total_capacity0")
-        assert response.heat_elec_total_capacity0 == 2.0
+        assert response.heat_elec_total_capacity0 == 200
         assert hasattr(response, "instant_power0")
         assert response.instant_power0 == 5000
         assert hasattr(response, "instant_renew_power0")
         assert response.instant_renew_power0 == 1200
         assert hasattr(response, "total_renew_power0")
-        assert response.total_renew_power0 == 3.0
+        assert response.total_renew_power0 == 300
