@@ -102,6 +102,7 @@ class TestMideaC3Device:
         assert self.device.attributes[DeviceAttributes.status_ibh] is None
         assert self.device.attributes[DeviceAttributes.total_produced_energy] is None
         assert self.device.attributes[DeviceAttributes.outdoor_temperature] is None
+        assert self.device.attributes[DeviceAttributes.comp_run_freq] is None
         assert self.device.attributes[DeviceAttributes.error_code] == 0
         assert self.device.temperature_step == 1
         assert len(self.device.silent_modes) == 3
@@ -203,6 +204,20 @@ class TestMideaC3Device:
         )
         assert result == {DeviceAttributes.eco_mode.value: False}
         assert self.device.attributes[DeviceAttributes.eco_mode] is False
+
+    def test_process_unitpara_reply(self) -> None:
+        """Test a 0x10 UNITPARA query reply updates compressor frequency and power."""
+        body = bytearray(92)  # body type + 90 data bytes + CRC
+        body[0] = 0x10
+        body[1] = 37  # comp_run_freq in Hz
+        body[83] = 0x00  # instant_power0 high byte
+        body[84] = 0xC5  # instant_power0 low byte, 197 * 10 W
+        frame = bytearray.fromhex("aa00c300000000000003") + body
+        frame[1] = len(frame) - 1
+        result = self.device.process_message(bytes(frame))
+        assert result[DeviceAttributes.comp_run_freq.value] == 37
+        assert self.device.attributes[DeviceAttributes.comp_run_freq] == 37
+        assert self.device.attributes[DeviceAttributes.instant_power0] == 1970
 
     def test_process_message(self) -> None:
         """Test process message."""
