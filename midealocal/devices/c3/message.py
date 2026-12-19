@@ -428,6 +428,11 @@ class C3UnitParaBody(MessageBody):
         self.fg_capacity_need = body[data_offset + 5]
         self.temp_t3 = body[data_offset + 6]
         self.temp_t4 = body[data_offset + 7]
+        # T4 is the outdoor ambient temperature (signed byte). The pushed 0x04 message carries the
+        # same value, but it is only sent on compressor start/stop, while this one is polled.
+        self.outdoor_temperature = float(
+            (self.temp_t4 - 256) if self.temp_t4 > TEMP_NEG_VALUE else self.temp_t4,
+        )
         self.temp_tp = body[data_offset + 8]
         self.temp_tw_in = body[data_offset + 9]
         self.temp_tw_out = body[data_offset + 10]

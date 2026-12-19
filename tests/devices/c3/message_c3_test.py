@@ -500,6 +500,8 @@ class TestMessageC3Response:
         assert response.temp_tw_out == 35
         assert hasattr(response, "odu_voltage")
         assert response.odu_voltage == 300
+        assert hasattr(response, "outdoor_temperature")
+        assert response.outdoor_temperature == 30.0
         assert hasattr(response, "odu_model")
         assert response.odu_model == 5
         assert hasattr(response, "pressure_high")

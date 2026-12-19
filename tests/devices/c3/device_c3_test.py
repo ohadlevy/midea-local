@@ -210,6 +210,7 @@ class TestMideaC3Device:
         body = bytearray(92)  # body type + 90 data bytes + CRC
         body[0] = 0x10
         body[1] = 37  # comp_run_freq in Hz
+        body[8] = 250  # temp_t4 (outdoor), signed byte: -6 degrees
         body[83] = 0x00  # instant_power0 high byte
         body[84] = 0xC5  # instant_power0 low byte, 197 * 10 W
         frame = bytearray.fromhex("aa00c300000000000003") + body
@@ -218,6 +219,7 @@ class TestMideaC3Device:
         assert result[DeviceAttributes.comp_run_freq.value] == 37
         assert self.device.attributes[DeviceAttributes.comp_run_freq] == 37
         assert self.device.attributes[DeviceAttributes.instant_power0] == 1970
+        assert self.device.attributes[DeviceAttributes.outdoor_temperature] == -6.0
 
     def test_process_message(self) -> None:
         """Test process message."""
