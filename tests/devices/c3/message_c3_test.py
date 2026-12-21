@@ -538,6 +538,8 @@ class TestMessageC3Response:
         assert response.pwm_pump_out == 75
         assert hasattr(response, "total_electricity0")
         assert response.total_electricity0 == 10 / energy_div
+        assert hasattr(response, "total_energy_consumption")
+        assert response.total_energy_consumption == 10 / energy_div
         assert hasattr(response, "total_thermal0")
         assert response.total_thermal0 == 250 / energy_div
         assert hasattr(response, "heat_elec_total_consum0")

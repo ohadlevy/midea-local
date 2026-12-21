@@ -532,6 +532,16 @@ class C3UnitParaBody(MessageBody):
                     first_upper=True,
                     transform_func=lambda x: x / energy_divisor,
                 ),
+                # Same counter as the pushed 0x04 total_energy_consumption (the only
+                # energy attribute HA maps to a sensor). Mirror it for devices that
+                # never push 0x04.
+                FloatParser(
+                    "total_energy_consumption",
+                    67,
+                    length_in_bytes=4,
+                    first_upper=True,
+                    transform_func=lambda x: x / energy_divisor,
+                ),
                 FloatParser(
                     "total_thermal0",
                     71,
