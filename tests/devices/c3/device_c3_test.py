@@ -106,6 +106,10 @@ class TestMideaC3Device:
         assert self.device.attributes[DeviceAttributes.total_produced_energy] is None
         assert self.device.attributes[DeviceAttributes.outdoor_temperature] is None
         assert self.device.attributes[DeviceAttributes.comp_run_freq] is None
+        assert self.device.attributes[DeviceAttributes.fan_speed] is None
+        assert self.device.attributes[DeviceAttributes.temp_tp] is None
+        assert self.device.attributes[DeviceAttributes.pressure_high] is None
+        assert self.device.attributes[DeviceAttributes.odu_comp_current] is None
         assert self.device.attributes[DeviceAttributes.error_code] == 0
         assert self.device.temperature_step == 1
         assert len(self.device.silent_modes) == 3
@@ -526,6 +530,24 @@ class TestMideaC3Device:
 
         assert self.device.attributes[DeviceAttributes.comp_run_freq] == 37
         assert self.device.attributes[DeviceAttributes.outdoor_temperature] == -6.0
+
+    def test_process_unitpara_exposes_extra_diagnostics(self) -> None:
+        """Test the polled UNITPARA reply fills fan, discharge temp, pressure, current."""
+        body = bytearray(92)
+        body[0] = 0x10
+        body[3] = 64  # fan_speed / 10
+        body[9] = 33  # temp_tp
+        body[43] = 7  # pressure_high high byte
+        body[44] = 218  # pressure_high low byte
+        body[17] = 4  # odu_comp_current
+        header = bytearray([0xAA, 0, 0xC3, 0, 0, 0, 0, 0, 0, 0x03])
+        header[1] = len(header) + len(body) - 1
+        self.device.process_message(bytes(header + body))
+
+        assert self.device.attributes[DeviceAttributes.fan_speed] == 640
+        assert self.device.attributes[DeviceAttributes.temp_tp] == 33
+        assert self.device.attributes[DeviceAttributes.pressure_high] == 2010
+        assert self.device.attributes[DeviceAttributes.odu_comp_current] == 4
 
     def test_hvac_modes(self) -> None:
         """Test hvac_modes lists every generic HVAC mode name."""

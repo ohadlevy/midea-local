@@ -479,7 +479,8 @@ class TestMessageC3Response:
         body[0] = ListTypes.X10
         body[1] = 50  # comp_run_freq
         body[2] = 2  # unit_mode_run
-        body[4] = 8  # fan_speed / 10
+        body[3] = 8  # fan_speed / 10
+        body[17] = 3  # odu_comp_current
         body[6] = 9  # fg_capacity_need
         body[8] = 30  # temp_t4
         body[10] = 40  # temp_tw_in
@@ -514,6 +515,8 @@ class TestMessageC3Response:
         assert response.unit_mode_run == 2
         assert hasattr(response, "fan_speed")
         assert response.fan_speed == 80
+        assert hasattr(response, "odu_comp_current")
+        assert response.odu_comp_current == 3
         assert hasattr(response, "fg_capacity_need")
         assert response.fg_capacity_need == 9
         assert hasattr(response, "temp_t4")

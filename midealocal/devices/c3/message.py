@@ -465,9 +465,10 @@ class C3UnitParaBody(MessageBody):
             [
                 IntParser("comp_run_freq", 1),
                 IntParser("unit_mode_run", 2),
+                # Lua: fanSpeed = byte[3] * 10 (byte[4] is machVersion, constant)
                 IntParser(
                     "fan_speed",
-                    4,
+                    3,
                     transform_func=lambda x: x * FAN_SPEED_FACTOR,
                 ),
                 IntParser("fg_capacity_need", 6),
@@ -487,7 +488,7 @@ class C3UnitParaBody(MessageBody):
                 IntParser("hydbox_subtype", 13),
                 IntParser("fg_usb_info_connect", 14),
                 # self.usb_index_max  body[15]
-                # self.odu_comp_current  body[17]
+                IntParser("odu_comp_current", 17),
                 WordParser("odu_voltage", 18),
                 WordParser("exv_current", 20),
                 IntParser("odu_model", 22),
